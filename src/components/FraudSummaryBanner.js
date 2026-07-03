@@ -1,7 +1,7 @@
 import React, { Component } from "react";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
-import { Alert, AlertTitle, Button, Stack, Typography } from "@mui/material";
+import { Alert, AlertTitle, Button, Typography } from "@mui/material";
 import { FormattedMessage, withHistory, withModulesManager } from "@openimis/fe-core";
 import { fetchClaimFraudScores } from "../actions";
 
