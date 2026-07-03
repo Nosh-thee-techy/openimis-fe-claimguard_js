@@ -2,7 +2,8 @@ import messages_en from "./translations/en.json";
 import reducer from "./reducer";
 import FraudDashboardPage from "./components/FraudDashboardPage";
 import FraudSummaryBanner from "./components/FraudSummaryBanner";
-import ClaimGuardPanel from "./components/ClaimGuardPanel";
+import ClaimGuardPriorityQueue from "./components/ClaimGuardPriorityQueue";
+import ClaimGuardReviewSidebar from "./components/ClaimGuardReviewSidebar";
 
 const ROUTE_DASHBOARD = "claim/claimguard/dashboard";
 
@@ -10,8 +11,8 @@ const DEFAULT_CONFIG = {
   translations: [{ key: "en", messages: messages_en }],
   reducers: [{ key: "claimguard", reducer }],
 
-  "claim.Searcher": [FraudSummaryBanner],
-  "claim.MasterPanel": [ClaimGuardPanel],
+  "claim.Searcher": [FraudSummaryBanner, ClaimGuardPriorityQueue],
+  "claim.ClaimForm": [ClaimGuardReviewSidebar],
 
   "core.Router": [
     {
@@ -23,7 +24,13 @@ const DEFAULT_CONFIG = {
     },
   ],
 
-  "claim.MainMenu": [{ route: ROUTE_DASHBOARD }],
+  "claim.MainMenu": [
+    {
+      route: `/${ROUTE_DASHBOARD}`,
+      id: "claimguard.dashboard",
+      text: "claimguard.menu.dashboard",
+    },
+  ],
 
   refs: [{ key: "claimguard.route.dashboard", ref: ROUTE_DASHBOARD }],
 };

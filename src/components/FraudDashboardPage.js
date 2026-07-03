@@ -16,9 +16,17 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { FormattedMessage, withHistory, withModulesManager } from "@openimis/fe-core";
+import {
+  FormattedMessage,
+  formatAmount,
+  historyPush,
+  withHistory,
+  withModulesManager,
+} from "@openimis/fe-core";
 import { fetchClaimFraudScores } from "../actions";
-import RiskBadge from "./RiskBadge";
+import ClaimGuardStatusCell from "./ClaimGuardStatusCell";
+
+const TIER_ORDER = { red: 0, amber: 1, green: 2 };
 
 class FraudDashboardPage extends Component {
   componentDidMount() {
@@ -27,9 +35,16 @@ class FraudDashboardPage extends Component {
 
   tierCount = (tier) => this.props.scores.filter((s) => s.riskTier === tier).length;
 
+  sortedScores = () =>
+    [...this.props.scores].sort((a, b) => {
+      const tierDiff = (TIER_ORDER[a.riskTier] ?? 9) - (TIER_ORDER[b.riskTier] ?? 9);
+      if (tierDiff !== 0) return tierDiff;
+      return (b.riskScore || 0) - (a.riskScore || 0);
+    });
+
   render() {
-    const { scores, fetching, history, modulesManager } = this.props;
-    const reviewsRoute = modulesManager.getRef("claim.route.reviews") || "claim/reviews";
+    const { scores, fetching, history, modulesManager, intl } = this.props;
+    const rows = this.sortedScores();
 
     return (
       <Paper sx={{ p: 2, m: 1 }}>
@@ -74,41 +89,43 @@ class FraudDashboardPage extends Component {
                   <FormattedMessage module="claimguard" id="claimguard.table.claimCode" />
                 </TableCell>
                 <TableCell>
-                  <FormattedMessage module="claimguard" id="claimguard.table.tier" />
-                </TableCell>
-                <TableCell align="right">
-                  <FormattedMessage module="claimguard" id="claimguard.table.riskScore" />
-                </TableCell>
-                <TableCell align="right">
-                  <FormattedMessage module="claimguard" id="claimguard.table.ruleScore" />
-                </TableCell>
-                <TableCell align="right">
-                  <FormattedMessage module="claimguard" id="claimguard.table.mlScore" />
+                  <FormattedMessage module="claimguard" id="claimguard.table.facility" />
                 </TableCell>
                 <TableCell>
-                  <FormattedMessage module="claimguard" id="claimguard.table.reason" />
+                  <FormattedMessage module="claimguard" id="claimguard.table.patient" />
+                </TableCell>
+                <TableCell align="right">
+                  <FormattedMessage module="claimguard" id="claimguard.table.amount" />
+                </TableCell>
+                <TableCell>
+                  <FormattedMessage module="claimguard" id="claimguard.table.status" />
                 </TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {scores.map((s) => (
+              {rows.map((s) => (
                 <TableRow
                   key={s.id}
                   hover
                   sx={{ cursor: s.claim?.uuid ? "pointer" : "default" }}
                   onClick={() =>
                     s.claim?.uuid &&
-                    history.push(`/${reviewsRoute}/review/${s.claim.uuid}`)
+                    historyPush(modulesManager, history, "claim.route.review", [s.claim.uuid])
                   }
                 >
                   <TableCell>{s.claim?.code || s.claim?.id}</TableCell>
+                  <TableCell>{s.claim?.healthFacility?.name || s.claim?.healthFacility?.code || "—"}</TableCell>
                   <TableCell>
-                    <RiskBadge tier={s.riskTier} score={s.riskScore} />
+                    {s.claim?.insuree
+                      ? `${s.claim.insuree.lastName || ""} ${s.claim.insuree.otherNames || ""}`.trim()
+                      : "—"}
                   </TableCell>
-                  <TableCell align="right">{s.riskScore}</TableCell>
-                  <TableCell align="right">{s.ruleScore}</TableCell>
-                  <TableCell align="right">{s.mlScore != null ? Math.round(s.mlScore) : "—"}</TableCell>
-                  <TableCell>{s.decisionReason}</TableCell>
+                  <TableCell align="right">
+                    {s.claim?.claimed != null ? formatAmount(modulesManager, intl, s.claim.claimed) : "—"}
+                  </TableCell>
+                  <TableCell>
+                    <ClaimGuardStatusCell tier={s.riskTier} score={s.riskScore} reason={s.decisionReason} />
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
