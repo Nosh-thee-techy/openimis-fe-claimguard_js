@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import { connect } from "react-redux";
 import { bindActionCreators } from "redux";
 import { Alert, AlertTitle, Button, Typography } from "@mui/material";
-import { FormattedMessage, withHistory, withModulesManager } from "@openimis/fe-core";
+import { FormattedMessage, historyPush, withHistory, withModulesManager } from "@openimis/fe-core";
 import { fetchClaimFraudScores } from "../actions";
 
 /**
@@ -14,7 +14,7 @@ class FraudSummaryBanner extends Component {
   }
 
   render() {
-    const { scores, history } = this.props;
+    const { scores, history, modulesManager } = this.props;
     const green = scores.filter((s) => s.riskTier === "green").length;
     const amber = scores.filter((s) => s.riskTier === "amber").length;
     const red = scores.filter((s) => s.riskTier === "red").length;
@@ -26,7 +26,11 @@ class FraudSummaryBanner extends Component {
         severity={red > 0 ? "error" : amber > 0 ? "warning" : "success"}
         sx={{ mb: 2 }}
         action={
-          <Button color="inherit" size="small" onClick={() => history.push("/claim/claimguard/dashboard")}>
+          <Button
+            color="inherit"
+            size="small"
+            onClick={() => historyPush(modulesManager, history, "claimguard.route.dashboard")}
+          >
             <FormattedMessage module="claimguard" id="claimguard.banner.link" />
           </Button>
         }
