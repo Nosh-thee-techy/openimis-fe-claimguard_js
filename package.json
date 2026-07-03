@@ -22,5 +22,16 @@
     "rollup": "^2.10.0"
   },
   "files": ["dist"],
-  "dependencies": {}
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/material": "^5.15.0"
+  },
+  "peerDependencies": {
+    "@openimis/fe-core": "*",
+    "react": "^17.0.0",
+    "react-dom": "^17.0.0",
+    "react-redux": "^7.2.0",
+    "redux": "^4.0.5"
+  }
 }
