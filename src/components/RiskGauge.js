@@ -1,5 +1,6 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
+import { normalizeTier } from "../tierUtils";
 
 const TIER_COLORS = {
   green: "#2e7d32",
@@ -7,25 +8,32 @@ const TIER_COLORS = {
   red: "#c62828",
 };
 
-/**
- * Circular gauge showing the 0–100 fraud risk score.
- */
-const RiskGauge = ({ score = 0, tier = "green", size = 120 }) => {
-  const color = TIER_COLORS[tier] || TIER_COLORS.green;
-  const radius = (size - 12) / 2;
+const TRACK_COLORS = {
+  green: "#e8f5e9",
+  amber: "#fff8e1",
+  red: "#ffebee",
+};
+
+/** Radial progress wheel with full track + bold centre score. */
+const RiskGauge = ({ score = 0, tier = "green", size = 128 }) => {
+  const normalized = normalizeTier(tier, score);
+  const color = TIER_COLORS[normalized] || TIER_COLORS.amber;
+  const track = TRACK_COLORS[normalized] || "#f1f5f9";
+  const radius = (size - 16) / 2;
   const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (score / 100) * circumference;
+  const pct = Math.max(0, Math.min(100, Number(score) || 0));
+  const offset = circumference - (pct / 100) * circumference;
 
   return (
-    <Box display="flex" flexDirection="column" alignItems="center">
+    <Box display="flex" flexDirection="column" alignItems="center" minWidth={size}>
       <Box position="relative" width={size} height={size}>
-        <svg width={size} height={size}>
+        <svg width={size} height={size} role="img" aria-label={`Risk score ${pct}%`}>
           <circle
             cx={size / 2}
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#eceff1"
+            stroke={track}
             strokeWidth={10}
           />
           <circle
@@ -51,8 +59,8 @@ const RiskGauge = ({ score = 0, tier = "green", size = 120 }) => {
           alignItems="center"
           justifyContent="center"
         >
-          <Typography variant="h5" fontWeight={700} color={color}>
-            {score}%
+          <Typography variant="h5" fontWeight={800} sx={{ color: "#334155", letterSpacing: "-0.02em" }}>
+            {pct}%
           </Typography>
         </Box>
       </Box>

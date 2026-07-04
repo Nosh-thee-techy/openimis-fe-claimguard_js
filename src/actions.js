@@ -34,6 +34,7 @@ const SCORE_FIELDS_SINGLE = `
   triggeredRules
   isOverridden
   overrideReason
+  claim { id uuid code }
 `;
 
 export function fetchClaimFraudScores(tier = null, limit = 200) {
@@ -48,31 +49,29 @@ export function fetchClaimFraudScores(tier = null, limit = 200) {
   );
 }
 
-export function fetchClaimFraudScore(claimId) {
+/** Fetch score by claim UUID (review page only has uuid, not numeric id). */
+export function fetchClaimFraudScore(claimUuid) {
   return graphqlWithVariables(
-    `query ClaimFraudScore($claimId: Int!) {
-      claimFraudScore(claimId: $claimId) {
+    `query ClaimFraudScore($claimUuid: String!) {
+      claimFraudScore(claimUuid: $claimUuid) {
         ${SCORE_FIELDS_SINGLE}
       }
     }`,
-    { claimId },
+    { claimUuid },
     "CLAIMGUARD_SCORE",
   );
 }
 
-/**
- * Step 4 — log reviewer override via GraphQL for the training feedback loop.
- */
-export function overrideClaimFraudScore(claimId, riskScore, reason) {
+export function overrideClaimFraudScore({ claimId, claimUuid, riskScore, reason }) {
   return graphqlWithVariables(
-    `mutation OverrideClaimFraudScore($claimId: Int!, $riskScore: Int!, $reason: String!) {
-      overrideClaimFraudScore(claimId: $claimId, riskScore: $riskScore, reason: $reason) {
+    `mutation OverrideClaimFraudScore($claimId: Int, $claimUuid: String, $riskScore: Int!, $reason: String!) {
+      overrideClaimFraudScore(claimId: $claimId, claimUuid: $claimUuid, riskScore: $riskScore, reason: $reason) {
         fraudScore {
           ${SCORE_FIELDS_SINGLE}
         }
       }
     }`,
-    { claimId, riskScore, reason },
+    { claimId: claimId || null, claimUuid: claimUuid || null, riskScore, reason },
     ["CLAIMGUARD_OVERRIDE_REQ", "CLAIMGUARD_OVERRIDE_RESP", "CLAIMGUARD_OVERRIDE_ERR"],
   );
 }

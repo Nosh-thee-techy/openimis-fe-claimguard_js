@@ -36,7 +36,8 @@ class ClaimGuardPriorityQueue extends Component {
 
   openClaim = (uuid) => {
     const { modulesManager, history } = this.props;
-    if (uuid) historyPush(modulesManager, history, "claim.route.review", [uuid]);
+    if (!uuid || typeof uuid !== "string" || uuid.length < 32 || uuid.includes("<")) return;
+    historyPush(modulesManager, history, "claim.route.review", [uuid]);
   };
 
   render() {

@@ -1,5 +1,7 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
+import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
+import WarningAmberIcon from "@mui/icons-material/WarningAmber";
 import { FormattedMessage } from "@openimis/fe-core";
 
 const ALL_RULES = [
@@ -12,35 +14,71 @@ const ALL_RULES = [
   { code: "LATE_SUBMISSION", labelKey: "claimguard.rule.late_submission" },
 ];
 
-/**
- * XAI trigger checklist — fired rules show ❌, clear rules show ✅.
- */
+const rowSx = (flagged) => ({
+  display: "flex",
+  alignItems: "flex-start",
+  gap: 1.5,
+  px: 1.5,
+  py: 1.25,
+  mb: 0.75,
+  borderRadius: 1,
+  bgcolor: flagged ? "#fff7ed" : "#f8fafc",
+  border: flagged ? "1px solid #fed7aa" : "1px solid #e2e8f0",
+});
+
+const TriggerRow = ({ flagged, label, detail }) => (
+  <Box sx={rowSx(flagged)}>
+    <Box sx={{ width: 28, pt: 0.25, flexShrink: 0 }}>
+      {flagged ? (
+        <WarningAmberIcon sx={{ color: "#ea580c", fontSize: 22 }} />
+      ) : (
+        <CheckCircleOutlineIcon sx={{ color: "#86efac", fontSize: 22 }} />
+      )}
+    </Box>
+    <Box flex={1}>
+      <Typography
+        variant="body2"
+        fontWeight={flagged ? 700 : 500}
+        sx={{ color: flagged ? "#9a3412" : "#64748b" }}
+      >
+        {label}
+      </Typography>
+      {detail && (
+        <Typography variant="caption" sx={{ color: flagged ? "#c2410c" : "#94a3b8", display: "block", mt: 0.25 }}>
+          {detail}
+        </Typography>
+      )}
+    </Box>
+  </Box>
+);
+
+/** High-signal trigger grid — flagged rows use alert tint + warning icon. */
 const TriggerChecklist = ({ triggeredRules = [], mlScore }) => {
   const triggered = Array.isArray(triggeredRules) ? triggeredRules : [];
   const byCode = Object.fromEntries(triggered.map((r) => [r.code, r]));
-
   const mlHigh = mlScore != null && mlScore >= 60;
 
   return (
-    <Box sx={{ mt: 1 }}>
-      <Typography variant="subtitle2" gutterBottom>
+    <Box sx={{ mt: 2 }}>
+      <Typography variant="subtitle2" fontWeight={700} sx={{ color: "#334155", mb: 1 }}>
         <FormattedMessage module="claimguard" id="claimguard.panel.triggers" />
       </Typography>
       {ALL_RULES.map((rule) => {
         const hit = byCode[rule.code];
         return (
-          <Typography key={rule.code} variant="body2" sx={{ py: 0.3 }}>
-            {hit ? "❌" : "✅"}{" "}
-            <FormattedMessage module="claimguard" id={rule.labelKey} />
-            {hit ? ` — ${hit.detail || hit.label}` : ""}
-          </Typography>
+          <TriggerRow
+            key={rule.code}
+            flagged={!!hit}
+            label={<FormattedMessage module="claimguard" id={rule.labelKey} />}
+            detail={hit ? hit.detail || hit.label : null}
+          />
         );
       })}
-      <Typography variant="body2" sx={{ py: 0.3 }}>
-        {mlHigh ? "❌" : "✅"}{" "}
-        <FormattedMessage module="claimguard" id="claimguard.rule.ml_anomaly" />
-        {mlScore != null ? ` (${Math.round(mlScore)}%)` : ""}
-      </Typography>
+      <TriggerRow
+        flagged={mlHigh}
+        label={<FormattedMessage module="claimguard" id="claimguard.rule.ml_anomaly" />}
+        detail={mlScore != null ? `${Math.round(mlScore)}% anomaly signal` : null}
+      />
     </Box>
   );
 };

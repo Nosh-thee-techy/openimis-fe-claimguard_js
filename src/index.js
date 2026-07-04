@@ -1,9 +1,13 @@
+import React from "react";
+import { FormattedMessage } from "@openimis/fe-core";
+import SecurityIcon from "@mui/icons-material/Security";
 import messages_en from "./translations/en.json";
 import reducer from "./reducer";
 import FraudDashboardPage from "./components/FraudDashboardPage";
 import FraudSummaryBanner from "./components/FraudSummaryBanner";
+import HideJournalDrawer from "./components/HideJournalDrawer";
+import ClaimGuardPanel from "./components/ClaimGuardPanel";
 import ClaimGuardPriorityQueue from "./components/ClaimGuardPriorityQueue";
-import ClaimGuardReviewSidebar from "./components/ClaimGuardReviewSidebar";
 
 const ROUTE_DASHBOARD = "claim/claimguard/dashboard";
 
@@ -11,13 +15,15 @@ const DEFAULT_CONFIG = {
   translations: [{ key: "en", messages: messages_en }],
   reducers: [{ key: "claimguard", reducer }],
 
+  "core.Boot": [HideJournalDrawer],
+
   "claim.Searcher": [FraudSummaryBanner, ClaimGuardPriorityQueue],
-  "claim.ClaimForm": [ClaimGuardReviewSidebar],
+  "claim.MasterPanel": [ClaimGuardPanel],
 
   "core.Router": [
     {
       path: ROUTE_DASHBOARD,
-      text: "claimguard.menu.dashboard",
+      text: "menu.dashboard",
       id: "claimguard.dashboard",
       component: FraudDashboardPage,
       icon: "Security",
@@ -28,7 +34,8 @@ const DEFAULT_CONFIG = {
     {
       route: `/${ROUTE_DASHBOARD}`,
       id: "claimguard.dashboard",
-      text: "claimguard.menu.dashboard",
+      text: React.createElement(FormattedMessage, { module: "claimguard", id: "menu.dashboard" }),
+      icon: React.createElement(SecurityIcon, { fontSize: "small" }),
     },
   ],
 

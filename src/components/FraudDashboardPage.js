@@ -108,10 +108,12 @@ class FraudDashboardPage extends Component {
                   key={s.id}
                   hover
                   sx={{ cursor: s.claim?.uuid ? "pointer" : "default" }}
-                  onClick={() =>
-                    s.claim?.uuid &&
-                    historyPush(modulesManager, history, "claim.route.review", [s.claim.uuid])
-                  }
+                  onClick={() => {
+                    const uuid = s.claim?.uuid;
+                    if (uuid && uuid.length >= 32) {
+                      historyPush(modulesManager, history, "claim.route.review", [uuid]);
+                    }
+                  }}
                 >
                   <TableCell>{s.claim?.code || s.claim?.id}</TableCell>
                   <TableCell>{s.claim?.healthFacility?.name || s.claim?.healthFacility?.code || "—"}</TableCell>

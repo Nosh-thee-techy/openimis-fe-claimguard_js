@@ -1,7 +1,10 @@
 import React from "react";
 import ClaimGuardXaiPanel from "./ClaimGuardXaiPanel";
 
-/** Compact XAI panel in the claim master header area. */
-const ClaimGuardPanel = (props) => <ClaimGuardXaiPanel {...props} compact />;
+/** Visible at top of claim header — loads score via claim.uuid */
+const ClaimGuardPanel = ({ claim }) => {
+  if (!claim?.uuid) return null;
+  return <ClaimGuardXaiPanel claim={claim} />;
+};
 
 export default ClaimGuardPanel;

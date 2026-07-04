@@ -1,3 +1,5 @@
+import { normalizeScore } from "./tierUtils";
+
 function scoreReducer(
   state = { scores: [], score: null, fetching: false, submittingOverride: false, error: null },
   action,
@@ -6,7 +8,7 @@ function scoreReducer(
     case "CLAIMGUARD_SCORES_REQ":
       return { ...state, fetching: true, error: null };
     case "CLAIMGUARD_SCORES_RESP": {
-      const scores = action.payload?.data?.claimFraudScores || [];
+      const scores = (action.payload?.data?.claimFraudScores || []).map(normalizeScore);
       return { ...state, fetching: false, scores, error: null };
     }
     case "CLAIMGUARD_SCORES_ERR":
@@ -14,7 +16,7 @@ function scoreReducer(
     case "CLAIMGUARD_SCORE_REQ":
       return { ...state, fetching: true };
     case "CLAIMGUARD_SCORE_RESP": {
-      const score = action.payload?.data?.claimFraudScore;
+      const score = normalizeScore(action.payload?.data?.claimFraudScore);
       return { ...state, fetching: false, score, error: null };
     }
     case "CLAIMGUARD_SCORE_ERR":
@@ -22,7 +24,7 @@ function scoreReducer(
     case "CLAIMGUARD_OVERRIDE_REQ":
       return { ...state, submittingOverride: true, error: null };
     case "CLAIMGUARD_OVERRIDE_RESP": {
-      const updated = action.payload?.data?.overrideClaimFraudScore?.fraudScore;
+      const updated = normalizeScore(action.payload?.data?.overrideClaimFraudScore?.fraudScore);
       return {
         ...state,
         submittingOverride: false,

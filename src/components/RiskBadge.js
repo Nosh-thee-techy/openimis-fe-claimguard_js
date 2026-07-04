@@ -1,6 +1,7 @@
 import React from "react";
 import { Chip } from "@mui/material";
 import { FormattedMessage } from "@openimis/fe-core";
+import { normalizeTier } from "../tierUtils";
 
 const TIER_STYLES = {
   green: { bg: "#e8f5e9", color: "#2e7d32", border: "#a5d6a7", labelId: "claimguard.tierLabel.green" },
@@ -12,7 +13,8 @@ const TIER_STYLES = {
  * Coloured chip shown on the fraud dashboard and claim panels.
  */
 const RiskBadge = ({ tier, score, size = "small", showLabel = false }) => {
-  const style = TIER_STYLES[tier] || TIER_STYLES.green;
+  const normalized = normalizeTier(tier, score);
+  const style = TIER_STYLES[normalized] || TIER_STYLES.green;
 
   let label;
   if (showLabel && score != null) {
